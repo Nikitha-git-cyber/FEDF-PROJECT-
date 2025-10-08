@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mutual FundIQ</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f8f9fa; }
+    header { background: #222; color: #fff; padding: 1em; display: flex; justify-content: space-between; }
+    button { margin: 0 5px; padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #007bff; color: #fff; }
+    #content { padding: 2em; }
+    .card { background: white; padding: 1em; margin: 1em 0; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    input, select { padding: 5px; margin: 5px; border-radius: 5px; border: 1px solid #ccc; }
+    #fundChart { margin-top: 20px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header>
+    <h1>💡 Mutual FundIQ</h1>
+    <nav>
+      <button onclick="setRole('Investor')">Investor</button>
+      <button onclick="setRole('Advisor')">Financial Advisor</button>
+      <button onclick="setRole('Analyst')">Data Analyst</button>
+      <button onclick="setRole('Admin')">Admin</button>
+    </nav>
+  </header>
+
+  <main id="content">
+    <h2>Welcome! Choose a role above ⬆</h2>
+  </main>
+
+  <script>
+    // Dummy Fund Data
+    const funds = [
+      { name: "Kotha Sowmya Funds", category: "Equity", risk: "High", return1y: 18.4, navHistory: [100,120,140,160,180] },
+      { name: "Dushyanth equity", category: "Equity", risk: "Moderate", return1y: 15.2, navHistory: [100,110,125,140,155] },
+      { name: "Gamma Corporate Bond", category: "Debt", risk: "Low", return1y: 7.2, navHistory: [100,102,104,106,108] }
+    ];
+
+    let chartInstance = null;
+
+    function setRole(role) {
+      const content = document.getElementById("content");
+      content.innerHTML = <h2>${role} Dashboard</h2>;
+
+      if (role === "Investor") {
+        // Search + Filter
+        content.innerHTML += `
+          <div class="card">
+            <h3>Search & Filter</h3>
+            <input type="text" id="searchBox" placeholder="Search fund..." onkeyup="renderFunds()">
+            <select id="filterRisk" onchange="renderFunds()">
+              <option value="">All Risks</option>
+              <option value="High">High</option>
+              <option value="Moderate">Moderate</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div id="fundList"></div>
+          <div class="card">
+            <h3>SIP Calculator</h3>
+            <label>Monthly Investment (₹): <input id="sipAmount" type="number" value="1000"></label><br>
+            <label>Years: <input id="sipYears" type="number" value="5"></label><br>
+            <label>Expected Return (% per year): <input id="sipReturn" type="number" value="12"></label><br>
+            <button onclick="calculateSIP()">Calculate</button>
+            <p id="sipResult"></p>
+          </div>
+          <canvas id="fundChart"></canvas>
+        `;
+        renderFunds();
+      } 
+      else if (role === "Advisor") {
+        content.innerHTML += <div class="card"><p>📘 Share educational articles and guidance here (future).</p></div>;
+      } 
+      else if (role === "Analyst") {
+        content.innerHTML += <div class="card"><p>📊 Analyze trends & update fund performance here (future).</p></div>;
+      } 
+      else if (role === "Admin") {
+        content.innerHTML += <div class="card"><p>⚙ Manage users and update funds (future).</p></div>;
+      }
+    }
+
+    // Render Funds with Search + Filter
+    function renderFunds() {
+      const search = document.getElementById("searchBox")?.value.toLowerCase() || "";
+      const riskFilter = document.getElementById("filterRisk")?.value || "";
+      const fundList = document.getElementById("fundList");
+
+      fundList.innerHTML = funds
+        .filter(f => f.name.toLowerCase().includes(search))
+        .filter(f => !riskFilter || f.risk === riskFilter)
+        .map((f,i) => `
+          <div class="card">
+            <b>${f.name}</b><br>
+            Category: ${f.category} | Risk: ${f.risk} | 1Y Return: ${f.return1y}%<br>
+            <button onclick="showFundChart(${i})">📊 View NAV Chart</button>
+          </div>
+        `).join("");
+    }
+
+    // Show Fund Chart
+    function showFundChart(index) {
+      const ctx = document.getElementById('fundChart').getContext('2d');
+      const fund = funds[index];
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ["Year1","Year2","Year3","Year4","Year5"],
+          datasets: [{
+            label: fund.name + " NAV",
+            data: fund.navHistory,
+            borderColor: "blue",
+            fill: false
+          }]
+        }
+      });
+    }
+
+    // SIP Calculator
+    function calculateSIP() {
+      const monthly = parseFloat(document.getElementById("sipAmount").value);
+      const years = parseFloat(document.getElementById("sipYears").value);
+      const annualReturn = parseFloat(document.getElementById("sipReturn").value);
+
+      const r = annualReturn / 100 / 12;
+      const n = years * 12;
+      const fv = monthly * (((1 + r) ** n - 1) / r) * (1 + r);
+
+      document.getElementById("sipResult").innerText = 
+        Future Value after ${years} years: ₹${fv.toFixed(2)};
+    }
+  </script>
+</body>
+</html>
